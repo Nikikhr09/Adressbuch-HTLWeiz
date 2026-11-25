@@ -1,8 +1,11 @@
-private System.Windows.Forms.TextBox txtVorname;
-private System.Windows.Forms.TextBox txtNachname;
-private System.Windows.Forms.TextBox txtEmail;
-private System.Windows.Forms.TextBox txtTelefon;
-private System.Windows.Forms.TextBox txtKlasse;
-private System.Windows.Forms.Button btnHinzufuegen;
-private System.Windows.Forms.Button btnLoeschen;
-private System.Windows.Forms.ListBox lstPersonen;
+private TextBox txtVorname;
+private TextBox txtNachname;
+private TextBox txtTelefonnummer;
+private TextBox txtInteressen;
+private TextBox txtKlasse;
+
+private Button btnHinzufuegen;
+private Button btnLoeschen;
+private Button btnAktualisieren;
+
+private DataGridView dgvPersonen;

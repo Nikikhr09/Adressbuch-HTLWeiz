@@ -1,6 +1,3 @@
-using System;
-using System.Windows.Forms;
-
 namespace AdressbuchHTL
 {
     internal static class Program
@@ -9,7 +6,9 @@ namespace AdressbuchHTL
         static void Main()
         {
             ApplicationConfiguration.Initialize();
-            Application.Run(new MainForm());
+
+            Application.Run(
+                new MainForm());
         }
     }
 }

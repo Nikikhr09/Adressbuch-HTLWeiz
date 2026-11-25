@@ -1,5 +1,3 @@
-using System;
-using System.Windows.Forms;
 using AdressbuchHTL.Controller;
 using AdressbuchHTL.Models;
 
@@ -7,64 +5,76 @@ namespace AdressbuchHTL
 {
     public partial class MainForm : Form
     {
-        private AdressbuchController controller;
+        private readonly AdressbuchController
+            controller;
 
         public MainForm()
         {
             InitializeComponent();
 
-            controller = new AdressbuchController();
+            controller =
+                new AdressbuchController();
         }
 
-        private void MainForm_Load(object sender, EventArgs e)
+        private void MainForm_Load(
+            object sender,
+            EventArgs e)
         {
-            AktualisiereListe();
+            PersonenAnzeigen();
         }
 
-        private void AktualisiereListe()
+        private void PersonenAnzeigen()
         {
-            lstPersonen.DataSource = null;
-            lstPersonen.DataSource =
-                controller.Adressbuch.Personen;
-
-            lstPersonen.DisplayMember =
-                "VollerName";
+            dgvPersonen.DataSource = null;
+            dgvPersonen.DataSource =
+                controller.Laden();
         }
 
         private void btnHinzufuegen_Click(
             object sender,
             EventArgs e)
         {
-            Person person = new Person();
+            Person person =
+                new Person
+                {
+                    Vorname =
+                        txtVorname.Text,
 
-            person.Id =
-                controller.Adressbuch.Personen.Count + 1;
+                    Nachname =
+                        txtNachname.Text,
 
-            person.Vorname = txtVorname.Text;
-            person.Nachname = txtNachname.Text;
-            person.Email = txtEmail.Text;
-            person.Telefonnummer = txtTelefon.Text;
-            person.Klasse = txtKlasse.Text;
+                    Telefonnummer =
+                        txtTelefonnummer.Text,
 
-            controller.PersonHinzufuegen(person);
+                    Interessen =
+                        txtInteressen.Text,
 
-            AktualisiereListe();
+                    Klasse =
+                        txtKlasse.Text
+                };
 
-            txtVorname.Clear();
-            txtNachname.Clear();
-            txtEmail.Clear();
-            txtTelefon.Clear();
-            txtKlasse.Clear();
+            controller.Hinzufuegen(person);
+
+            PersonenAnzeigen();
         }
 
         private void btnLoeschen_Click(
             object sender,
             EventArgs e)
         {
-            if (lstPersonen.SelectedItem is Person person)
+            if (dgvPersonen.CurrentRow != null)
             {
-                controller.PersonLoeschen(person.Id);
-                AktualisiereListe();
+                string telefonnummer =
+                    dgvPersonen
+                    .CurrentRow
+                    .Cells["Telefonnummer"]
+                    .Value
+                    .ToString();
+
+                controller.Loeschen(
+                    telefonnummer);
+
+                PersonenAnzeigen();
             }
         }
     }

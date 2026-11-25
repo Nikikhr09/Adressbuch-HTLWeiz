@@ -1,40 +1,40 @@
+using AdressbuchHTL.Data;
 using AdressbuchHTL.Models;
-using AdressbuchHTL.Services;
 
 namespace AdressbuchHTL.Controller
 {
     public class AdressbuchController
     {
-        private DatenbankService datenbankService;
-
-        public Adressbuch Adressbuch { get; private set; }
+        private readonly DatenbankService datenbank;
 
         public AdressbuchController()
         {
-            datenbankService = new DatenbankService();
-
-            Adressbuch = new Adressbuch();
-
-            Adressbuch.Personen =
-                datenbankService.Laden();
+            datenbank =
+                new DatenbankService();
         }
 
-        public void PersonHinzufuegen(Person person)
+        public void Hinzufuegen(Person person)
         {
-            Adressbuch.PersonHinzufuegen(person);
-            Speichern();
+            datenbank.PersonHinzufuegen(person);
         }
 
-        public void PersonLoeschen(int id)
+        public List<Person> Laden()
         {
-            Adressbuch.PersonEntfernen(id);
-            Speichern();
+            return datenbank.LadePersonen();
         }
 
-        public void Speichern()
+        public void Loeschen(
+            string telefonnummer)
         {
-            datenbankService
-                .Speichern(Adressbuch.Personen);
+            datenbank.PersonLoeschen(
+                telefonnummer);
+        }
+
+        public void Aktualisieren(
+            Person person)
+        {
+            datenbank.PersonAktualisieren(
+                person);
         }
     }
 }
