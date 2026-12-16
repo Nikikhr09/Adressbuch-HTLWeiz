@@ -41,10 +41,11 @@ Diese Klasse setzt das Interface `IDatenbank` um und redet mit SQLite.
   Das heißt: beim ersten Start wird sie erstellt, danach passiert nichts mehr.
 - **`AlleLaden()`:** macht ein `SELECT`, geht mit dem `leser` Zeile für Zeile durch
   und macht aus jeder Zeile ein `Person`-Objekt, das in eine Liste kommt.
-- **`Einfuegen`, `Aendern`, `Loeschen`:** schicken ein `INSERT`, `UPDATE` oder `DELETE`.
-- **`Ausfuehren(sql, person)`:** die Hilfsmethode, die die eigentliche Arbeit macht:
-  Verbindung öffnen, Befehl erstellen, die Werte als Parameter (`@vorname` usw.)
-  dazugeben und ausführen. So steht der gleiche Code nicht viermal da.
+- **`Einfuegen`, `Aendern`, `Loeschen`:** jede Methode öffnet eine Verbindung und
+  schickt ein `INSERT`, `UPDATE` oder `DELETE`.
+- **`ParameterSetzen(befehl, person)`:** kleine Hilfsmethode, die die 6 Werte der Person
+  als Parameter (`@vorname` usw.) in den Befehl schreibt. So muss man das bei
+  Einfügen und Ändern nicht zweimal schreiben.
 
 Warum Parameter und nicht einfach `"... '" + vorname + "'"`? Weil sonst z.B. ein
 Name mit Apostroph (O'Brien) den SQL-Befehl kaputt macht und man über die
@@ -198,6 +199,6 @@ mitkompiliert und sind nur noch zum Nachschauen da.
    `MainForm` fängt `catch` den Fehler und zeigt eine MessageBox. Fertig.
 5. Wenn alles passt: Gibt es die Telefonnummer schon? Wenn ja → Fehler.
 6. Person kommt in die Liste `_personen`.
-7. `_datenbank.Einfuegen(person)` → `Ausfuehren()` schickt ein `INSERT` an SQLite
+7. `_datenbank.Einfuegen(person)` schickt ein `INSERT` an SQLite
    und die Person steht in `adressbuch.db`.
 8. Zurück in der `MainForm`: Felder leeren und `Anzeigen()` → die neue Person steht in der Tabelle.

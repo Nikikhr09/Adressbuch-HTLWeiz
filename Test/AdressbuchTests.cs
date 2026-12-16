@@ -5,6 +5,7 @@ namespace AdressbuchHTL.Tests
 {
     public class AdressbuchTests
     {
+        // Testperson Anna, Rückgabe: fertig ausgefüllte Person
         private Person Anna()
         {
             Person person = new Person();
@@ -19,6 +20,7 @@ namespace AdressbuchHTL.Tests
             return person;
         }
 
+        // Testperson Ben, Rückgabe: fertig ausgefüllte Person
         private Person Ben()
         {
             Person person = new Person();
@@ -35,6 +37,7 @@ namespace AdressbuchHTL.Tests
 
         // ---------- Hinzufügen ----------
 
+        // gültige Person ist danach in der Liste
         [Fact]
         public void Hinzufuegen_GueltigePerson_WirdGefunden()
         {
@@ -48,6 +51,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal("anna.huber@schule.at", personen[0].Email);
         }
 
+        // Leerzeichen am Rand werden weggeschnitten
         [Fact]
         public void Hinzufuegen_LeerzeichenAmRand_WerdenEntfernt()
         {
@@ -60,6 +64,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal("Anna", adressbuch.AllePersonen()[0].Vorname);
         }
 
+        // ohne Vorname muss ein Fehler kommen
         [Fact]
         public void Hinzufuegen_LeererVorname_WirftFehler()
         {
@@ -71,6 +76,7 @@ namespace AdressbuchHTL.Tests
             Assert.Empty(adressbuch.AllePersonen());
         }
 
+        // ohne Nachname muss ein Fehler kommen
         [Fact]
         public void Hinzufuegen_LeererNachname_WirftFehler()
         {
@@ -81,6 +87,7 @@ namespace AdressbuchHTL.Tests
             Assert.Throws<Exception>(() => adressbuch.Hinzufuegen(person));
         }
 
+        // email = verschiedene falsche E-Mails, jede muss einen Fehler werfen
         [Theory]
         [InlineData("anna.huber")]
         [InlineData("anna@")]
@@ -98,6 +105,7 @@ namespace AdressbuchHTL.Tests
             Assert.Empty(adressbuch.AllePersonen());
         }
 
+        // telefon = falsche Nummern, jede muss einen Fehler werfen
         [Theory]
         [InlineData("")]
         [InlineData("abc")]
@@ -112,6 +120,7 @@ namespace AdressbuchHTL.Tests
             Assert.Throws<Exception>(() => adressbuch.Hinzufuegen(person));
         }
 
+        // telefon = richtige Nummern in verschiedenen Schreibweisen
         [Theory]
         [InlineData("+43 664 1234567")]
         [InlineData("0664/1234567")]
@@ -127,6 +136,7 @@ namespace AdressbuchHTL.Tests
             Assert.Single(adressbuch.AllePersonen());
         }
 
+        // die gleiche Telefonnummer zweimal geht nicht
         [Fact]
         public void Hinzufuegen_GleicheTelefonnummerZweimal_WirftFehler()
         {
@@ -142,6 +152,7 @@ namespace AdressbuchHTL.Tests
 
         // ---------- Löschen ----------
 
+        // nach dem Löschen von Anna ist nur noch Ben da
         [Fact]
         public void Loeschen_VorhandenePerson_WirdEntfernt()
         {
@@ -156,6 +167,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal("Ben", personen[0].Vorname);
         }
 
+        // Nummer die es nicht gibt -> Fehler
         [Fact]
         public void Loeschen_UnbekannteTelefonnummer_WirftFehler()
         {
@@ -166,6 +178,7 @@ namespace AdressbuchHTL.Tests
 
         // ---------- Aktualisieren ----------
 
+        // Klasse und Interessen werden geändert
         [Fact]
         public void Aktualisieren_VorhandenePerson_AendertDieDaten()
         {
@@ -182,6 +195,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal("Schach", gespeichert.Interessen);
         }
 
+        // Person die es nicht gibt -> Fehler
         [Fact]
         public void Aktualisieren_UnbekanntePerson_WirftFehler()
         {
@@ -190,6 +204,7 @@ namespace AdressbuchHTL.Tests
             Assert.Throws<Exception>(() => adressbuch.Aktualisieren(Anna()));
         }
 
+        // bei falscher E-Mail bleibt die alte gespeichert
         [Fact]
         public void Aktualisieren_UngueltigeEmail_WirftFehlerUndAendertNichts()
         {
@@ -205,6 +220,7 @@ namespace AdressbuchHTL.Tests
 
         // ---------- Suchen ----------
 
+        // Rückgabe: Adressbuch mit Anna und Ben (für die Such-Tests)
         private Adressbuch AdressbuchMitZweiPersonen()
         {
             Adressbuch adressbuch = new Adressbuch();
@@ -213,6 +229,7 @@ namespace AdressbuchHTL.Tests
             return adressbuch;
         }
 
+        // begriff = leer oder nur Leerzeichen, dann kommen alle
         [Theory]
         [InlineData("")]
         [InlineData("   ")]
@@ -223,6 +240,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal(2, adressbuch.Suchen(begriff).Count);
         }
 
+        // Suche nach dem Vornamen
         [Fact]
         public void Suchen_NachVorname_FindetPerson()
         {
@@ -232,6 +250,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal("Huber", treffer[0].Nachname);
         }
 
+        // Groß/Kleinschreibung ist bei der Suche egal
         [Fact]
         public void Suchen_NachNachname_IgnoriertGrossKleinschreibung()
         {
@@ -241,6 +260,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal("Ben", treffer[0].Vorname);
         }
 
+        // Suche nach der Klasse
         [Fact]
         public void Suchen_NachKlasse_FindetPerson()
         {
@@ -250,6 +270,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal("Ben", treffer[0].Vorname);
         }
 
+        // Suche nach einem Interesse
         [Fact]
         public void Suchen_NachInteresse_FindetPerson()
         {
@@ -259,6 +280,7 @@ namespace AdressbuchHTL.Tests
             Assert.Equal("Anna", treffer[0].Vorname);
         }
 
+        // nichts passt -> leere Liste
         [Fact]
         public void Suchen_KeinTreffer_LiefertLeereListe()
         {
@@ -268,12 +290,14 @@ namespace AdressbuchHTL.Tests
         // ---------- Datenbank (echte SQLite-Datei im Temp-Ordner) ----------
         // Die Datenbank-Tests haben wir mit Hilfe von KI geschrieben.
 
+        // Rückgabe: Pfad zu einer neuen Datenbank-Datei im Temp-Ordner
         private string NeuerDatenbankPfad()
         {
             // Guid = zufälliger Name, damit sich die Tests nicht in die Quere kommen
             return Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
         }
 
+        // pfad = Test-Datenbank, die wieder gelöscht wird
         private void DatenbankLoeschen(string pfad)
         {
             // sonst ist die Datei unter Windows noch gesperrt
@@ -281,6 +305,7 @@ namespace AdressbuchHTL.Tests
             File.Delete(pfad);
         }
 
+        // gespeicherte Personen sind nach dem Neuladen noch da
         [Fact]
         public void Datenbank_NachNeuemStart_SindDieEintraegeNochDa()
         {
@@ -308,6 +333,7 @@ namespace AdressbuchHTL.Tests
             }
         }
 
+        // gelöschte Person ist auch nach dem Neuladen weg
         [Fact]
         public void Datenbank_NachLoeschen_FehltDiePersonAuchNachNeuladen()
         {
@@ -331,6 +357,7 @@ namespace AdressbuchHTL.Tests
             }
         }
 
+        // Änderung ist auch nach dem Neuladen gespeichert
         [Fact]
         public void Datenbank_NachAktualisieren_BleibtDieAenderungErhalten()
         {

@@ -69,6 +69,39 @@ ITP2 · 3AHIT · Niklas (Logik)
 
 ---
 
+## Stand 16.12.2026 – Was das Programm jetzt kann
+
+**Im Fenster:**
+- Person **hinzufügen** (Vorname, Nachname, E-Mail, Telefonnummer, Klasse, Interessen)
+- Person **ändern**: Zeile anklicken, Daten ändern, „Aktualisieren“. Die Telefonnummer ist gesperrt, weil sie der Schlüssel ist.
+- Person **löschen**: Zeile markieren, „Löschen“, mit Ja bestätigen
+- **Suchen**: die Tabelle filtert sich beim Tippen. Gesucht wird in Name, Klasse und Interessen, Groß/Klein ist egal.
+- **Leeren**: alle Felder zurücksetzen
+- Unten in der Statuszeile stehen die Anzahl der Einträge und wo die Datenbank liegt
+
+**Im Hintergrund:**
+- Alles wird sofort in der SQLite-Datei `App/adressbuch.db` gespeichert und ist nach einem Neustart noch da
+- Leerzeichen am Anfang und Ende werden automatisch entfernt
+- Eingaben werden geprüft. Bei Fehlern kommt eine MessageBox und nichts wird gespeichert:
+  - Vor- und Nachname dürfen nicht leer sein
+  - E-Mail muss wie `name@schule.at` aussehen
+  - Telefonnummer: mindestens 6 Ziffern, sonst nur `+ - /` und Leerzeichen erlaubt
+  - jede Telefonnummer darf es nur einmal geben
+
+**Tests:** ca. 30 xUnit-Tests für Hinzufügen, Löschen, Aktualisieren, Suchen und das Speichern in der Datenbank.
+
+**Was es noch nicht kann:**
+- keine Anmeldung, jeder kann alles ändern
+- kein Sortieren nach Spalten und kein Export (z.B. nach Excel)
+- Telefonnummer ändern geht nur über Löschen und neu Anlegen
+- die Daten liegen nur lokal auf einem PC, nicht auf einem Server für die ganze Schule
+
+**Meilensteine:**
+- MS1 (Niklas, 11.11.2026): erste Person eingetragen – erledigt
+- MS2 (Mark, 31.12.2026): Oberfläche fertig angepasst – offen
+
+---
+
 ## Hinweis zur Verwendung von KI
 
 Folgende Teile wurden mit Hilfe von KI gemacht, weil sie über unseren aktuellen Stoff hinausgehen. Sie sind im Code auch mit einem Kommentar markiert:

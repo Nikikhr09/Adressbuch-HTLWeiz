@@ -15,17 +15,20 @@ namespace AdressbuchHTL
         // Die Personen, die gerade in der Tabelle angezeigt werden
         private List<Person> _angezeigt = new List<Person>();
 
+        // Fenster aufbauen und das Adressbuch mit der Datenbank laden
         public MainForm()
         {
             InitializeComponent();
             _adressbuch = new Adressbuch(_pfad);
         }
 
+        // Beim Öffnen gleich alle Personen anzeigen
         private void MainForm_Load(object? sender, EventArgs e)
         {
             Anzeigen();
         }
 
+        // Zeigt die Personen passend zur Suche in der Tabelle an
         private void Anzeigen()
         {
             _angezeigt = _adressbuch.Suchen(txtSuche.Text);
@@ -37,6 +40,7 @@ namespace AdressbuchHTL
             lblStatus.Text = _angezeigt.Count + " Einträge | Datenbank: " + _pfad;
         }
 
+        // Liest die Textfelder aus, Rückgabe: Person mit den Eingaben
         private Person EingabeLesen()
         {
             Person person = new Person();
@@ -49,6 +53,7 @@ namespace AdressbuchHTL
             return person;
         }
 
+        // Leert alle Felder und gibt die Telefonnummer wieder frei
         private void FelderLeeren()
         {
             txtVorname.Text = "";
@@ -60,6 +65,7 @@ namespace AdressbuchHTL
             txtTelefonnummer.ReadOnly = false;
         }
 
+        // Neue Person speichern, bei einem Fehler kommt eine MessageBox
         private void btnHinzufuegen_Click(object? sender, EventArgs e)
         {
             try
@@ -75,6 +81,7 @@ namespace AdressbuchHTL
             }
         }
 
+        // Geänderte Daten der ausgewählten Person speichern
         private void btnAktualisieren_Click(object? sender, EventArgs e)
         {
             try
@@ -88,6 +95,7 @@ namespace AdressbuchHTL
             }
         }
 
+        // Ausgewählte Person nach Nachfrage löschen
         private void btnLoeschen_Click(object? sender, EventArgs e)
         {
             if (dgvPersonen.CurrentRow == null)
@@ -109,17 +117,20 @@ namespace AdressbuchHTL
             }
         }
 
+        // Button Leeren: alle Felder zurücksetzen
         private void btnLeeren_Click(object? sender, EventArgs e)
         {
             FelderLeeren();
         }
 
+        // Bei jedem Tippen im Suchfeld neu suchen
         private void txtSuche_TextChanged(object? sender, EventArgs e)
         {
             Anzeigen();
         }
 
         // Klick auf eine Zeile: Daten in die Felder übernehmen
+        // e.RowIndex = welche Zeile angeklickt wurde
         private void dgvPersonen_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
             // Klick auf die Überschrift ignorieren

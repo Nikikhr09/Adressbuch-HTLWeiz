@@ -12,18 +12,20 @@ namespace AdressbuchHTL.Data
         {
         }
 
-        // Mit Datenbank: alle Personen werden gleich geladen
+        // pfad = Datei der Datenbank, alle Personen werden gleich geladen
         public Adressbuch(string pfad)
         {
             _datenbank = new Datenbank(pfad);
             _personen = _datenbank.AlleLaden();
         }
 
+        // Rückgabe: Liste mit allen Personen
         public List<Person> AllePersonen()
         {
             return _personen;
         }
 
+        // Prüft die Person und fügt sie hinzu, wirft einen Fehler wenn etwas nicht passt
         public void Hinzufuegen(Person person)
         {
             Pruefen(person);
@@ -42,6 +44,7 @@ namespace AdressbuchHTL.Data
             }
         }
 
+        // Löscht die Person mit dieser Telefonnummer, Fehler wenn es sie nicht gibt
         public void Loeschen(string telefonnummer)
         {
             Person? person = Finden(telefonnummer.Trim());
@@ -59,7 +62,8 @@ namespace AdressbuchHTL.Data
             }
         }
 
-        // Die Telefonnummer bleibt gleich, alles andere wird geändert
+        // Sucht die Person über die Telefonnummer und ändert den Rest.
+        // Die Telefonnummer selbst bleibt gleich.
         public void Aktualisieren(Person person)
         {
             Pruefen(person);
@@ -83,6 +87,7 @@ namespace AdressbuchHTL.Data
             }
         }
 
+        // begriff = Suchtext, Rückgabe: alle Personen die passen
         // Sucht in Name, Klasse und Interessen, Groß/Klein ist egal
         public List<Person> Suchen(string begriff)
         {
@@ -109,7 +114,7 @@ namespace AdressbuchHTL.Data
             return treffer;
         }
 
-        // gibt null zurück wenn es die Nummer nicht gibt
+        // Rückgabe: Person mit der Nummer oder null wenn es sie nicht gibt
         private Person? Finden(string telefonnummer)
         {
             foreach (Person person in _personen)
@@ -123,7 +128,7 @@ namespace AdressbuchHTL.Data
             return null;
         }
 
-        // Leerzeichen am Rand entfernen und Eingaben prüfen
+        // Entfernt Leerzeichen am Rand und prüft die Eingaben, wirft sonst einen Fehler
         private void Pruefen(Person person)
         {
             person.Vorname = person.Vorname.Trim();
@@ -154,7 +159,7 @@ namespace AdressbuchHTL.Data
             }
         }
 
-        // einfache Prüfung ohne Regex
+        // Rückgabe: true wenn die E-Mail passt (einfache Prüfung ohne Regex)
         private bool EmailIstGueltig(string email)
         {
             int atStelle = email.IndexOf('@');
@@ -181,6 +186,7 @@ namespace AdressbuchHTL.Data
             return true;
         }
 
+        // Rückgabe: true wenn nur erlaubte Zeichen drin sind und mind. 6 Ziffern
         private bool TelefonIstGueltig(string telefon)
         {
             int ziffern = 0;
