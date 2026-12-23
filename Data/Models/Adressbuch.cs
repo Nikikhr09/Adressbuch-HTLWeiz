@@ -2,17 +2,17 @@ namespace AdressbuchHTL.Data
 {
     public class Adressbuch
     {
-        private List<Person> _personen = new List<Person>();
+        private List<Person> _personen = new List<Person>(); //_personen: Liste im Arbeitsspeicher
 
-        // bleibt null wenn ohne Datenbank gearbeitet wird
-        private IDatenbank? _datenbank;
+        // ist null, wenn ohne Datenbank gearbeitet wird (bei den Tests)
+        private IDatenbank _datenbank = null; // _datenbank hat Typ Interface, null = am Anfang keine db da
 
         // Ohne Datenbank, nur im Arbeitsspeicher (für die Tests)
-        public Adressbuch()
+        public Adressbuch() 
         {
         }
 
-        // pfad = Datei der Datenbank, alle Personen werden gleich geladen
+        // pfad = Datei der Datenbank, alle Personen werden gleich in die Liste geladen
         public Adressbuch(string pfad)
         {
             _datenbank = new Datenbank(pfad);
@@ -25,13 +25,12 @@ namespace AdressbuchHTL.Data
             return _personen;
         }
 
-        // Prüft die Person und fügt sie hinzu, wirft einen Fehler wenn etwas nicht passt
+        // Prüft die Person und fügt sie hinzu
         public void Hinzufuegen(Person person)
         {
             Pruefen(person);
 
-            // Telefonnummer darf es nur einmal geben
-            if (Finden(person.Telefonnummer) != null)
+            if (Finden(person.Telefonnummer) != null) // Finden sucht die Nummer
             {
                 throw new Exception("Diese Telefonnummer ist schon eingetragen.");
             }
@@ -44,10 +43,10 @@ namespace AdressbuchHTL.Data
             }
         }
 
-        // Löscht die Person mit dieser Telefonnummer, Fehler wenn es sie nicht gibt
+        // Löscht die Person mit dieser Telefonnummer
         public void Loeschen(string telefonnummer)
         {
-            Person? person = Finden(telefonnummer.Trim());
+            Person person = Finden(telefonnummer);
 
             if (person == null)
             {
@@ -58,26 +57,25 @@ namespace AdressbuchHTL.Data
 
             if (_datenbank != null)
             {
-                _datenbank.Loeschen(person.Telefonnummer);
+                _datenbank.Loeschen(telefonnummer);
             }
         }
 
-        // Sucht die Person über die Telefonnummer und ändert den Rest.
-        // Die Telefonnummer selbst bleibt gleich.
+        // Sucht die Person über die Telefonnummer und ändert alles andere
         public void Aktualisieren(Person person)
         {
             Pruefen(person);
 
-            Person? altePerson = Finden(person.Telefonnummer);
+            Person altePerson = Finden(person.Telefonnummer); // Person erhält neue Daten aus den Textfeldern
 
-            if (altePerson == null)
+            if (altePerson == null) // altePerson, die schon in der Liste ist
             {
                 throw new Exception("Es gibt keine Person mit dieser Telefonnummer.");
             }
 
             altePerson.Vorname = person.Vorname;
             altePerson.Nachname = person.Nachname;
-            altePerson.Email = person.Email;
+            altePerson.Email = person.Email;          // neuen Werte werden in die alte Person kopiert
             altePerson.Klasse = person.Klasse;
             altePerson.Interessen = person.Interessen;
 
@@ -87,25 +85,19 @@ namespace AdressbuchHTL.Data
             }
         }
 
-        // begriff = Suchtext, Rückgabe: alle Personen die passen
-        // Sucht in Name, Klasse und Interessen, Groß/Klein ist egal
+        // begriff = Suchtext, Rückgabe: alle Personen bei denen der Text im Namen,
+        // in der Klasse oder in den Interessen vorkommt (Groß/Klein ist egal)
         public List<Person> Suchen(string begriff)
         {
             begriff = begriff.Trim().ToLower();
-
-            if (begriff == "")
-            {
-                return _personen;
-            }
 
             List<Person> treffer = new List<Person>();
 
             foreach (Person person in _personen)
             {
-                string name = (person.Vorname + " " + person.Nachname).ToLower();
+                string text = person.Vorname + " " + person.Nachname + " " + person.Klasse + " " + person.Interessen;
 
-                if (name.Contains(begriff) || person.Klasse.ToLower().Contains(begriff)
-                    || person.Interessen.ToLower().Contains(begriff))
+                if (text.ToLower().Contains(begriff))
                 {
                     treffer.Add(person);
                 }
@@ -114,8 +106,8 @@ namespace AdressbuchHTL.Data
             return treffer;
         }
 
-        // Rückgabe: Person mit der Nummer oder null wenn es sie nicht gibt
-        private Person? Finden(string telefonnummer)
+        // Rückgabe: die Person mit dieser Telefonnummer, oder null wenn es sie nicht gibt
+        private Person Finden(string telefonnummer)
         {
             foreach (Person person in _personen)
             {
@@ -138,73 +130,38 @@ namespace AdressbuchHTL.Data
             person.Klasse = person.Klasse.Trim();
             person.Interessen = person.Interessen.Trim();
 
-            if (person.Vorname == "")
+            if (person.Vorname == "" || person.Nachname == "")
             {
-                throw new Exception("Der Vorname darf nicht leer sein.");
+                throw new Exception("Vorname und Nachname dürfen nicht leer sein.");
             }
 
-            if (person.Nachname == "")
-            {
-                throw new Exception("Der Nachname darf nicht leer sein.");
-            }
-
-            if (!EmailIstGueltig(person.Email))
+            // E-Mail braucht ein @ (nicht am Anfang) und einen Punkt, Leerzeichen sind verboten
+            if (!person.Email.Contains("@") || !person.Email.Contains(".") ||
+                person.Email.StartsWith("@") || person.Email.Contains(" "))
             {
                 throw new Exception("Die E-Mail ist ungültig (z. B. name@schule.at).");
             }
 
-            if (!TelefonIstGueltig(person.Telefonnummer))
-            {
-                throw new Exception("Die Telefonnummer ist ungültig (mindestens 6 Ziffern).");
-            }
-        }
-
-        // Rückgabe: true wenn die E-Mail passt (einfache Prüfung ohne Regex)
-        private bool EmailIstGueltig(string email)
-        {
-            int atStelle = email.IndexOf('@');
-            int punktStelle = email.LastIndexOf('.');
-
-            // kein @ oder @ ganz am Anfang
-            if (atStelle < 1)
-            {
-                return false;
-            }
-
-            // mehr als ein @ oder ein Leerzeichen
-            if (atStelle != email.LastIndexOf('@') || email.Contains(" "))
-            {
-                return false;
-            }
-
-            // nach dem @ braucht es Text, dann einen Punkt, dann wieder Text
-            if (punktStelle < atStelle + 2 || punktStelle == email.Length - 1)
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-        // Rückgabe: true wenn nur erlaubte Zeichen drin sind und mind. 6 Ziffern
-        private bool TelefonIstGueltig(string telefon)
-        {
+            // Telefonnummer: Ziffern zählen, Buchstaben sind verboten
             int ziffern = 0;
 
-            foreach (char zeichen in telefon)
+            foreach (char zeichen in person.Telefonnummer)
             {
                 if (char.IsDigit(zeichen))
                 {
                     ziffern++;
                 }
-                else if (zeichen != '+' && zeichen != '-' && zeichen != '/' && zeichen != ' ')
+
+                if (char.IsLetter(zeichen))
                 {
-                    return false;
+                    throw new Exception("In der Telefonnummer dürfen keine Buchstaben sein.");
                 }
             }
 
-            // weniger als 6 Ziffern ist keine echte Nummer
-            return ziffern >= 6;
+            if (ziffern < 6)
+            {
+                throw new Exception("Die Telefonnummer braucht mindestens 6 Ziffern.");
+            }
         }
     }
 }

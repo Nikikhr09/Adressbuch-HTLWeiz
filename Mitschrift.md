@@ -54,12 +54,13 @@ ITP2 · 3AHIT · Niklas (Logik)
    - `Adressbuch` – Liste mit allen Personen, Prüfen, Suchen, Hinzufügen, Ändern, Löschen
    - `IDatenbank` – Interface mit 4 Methoden
    - `Datenbank` – speichert in SQLite, die Tabelle wird direkt im C#-Code angelegt
-2. Prüfungen eingebaut: Vor- und Nachname nicht leer, E-Mail mit genau einem @ und einem Punkt danach, Telefonnummer mit mindestens 6 Ziffern. Bei Fehlern kommt `throw new Exception(...)` und in der App eine MessageBox.
+2. Prüfungen eingebaut: Vor- und Nachname nicht leer, E-Mail mit @ und Punkt, Telefonnummer ohne Buchstaben und mit mindestens 6 Ziffern. Bei Fehlern kommt `throw new Exception(...)` und in der App eine MessageBox.
 3. Leerzeichen am Rand werden vor dem Prüfen entfernt (`Trim`).
 4. Die alten Dateien in den Ordner `Alt/` verschoben, damit nichts verloren geht.
 5. Tests auf ca. 30 erweitert: Hinzufügen, ungültige E-Mails und Telefonnummern (`[Theory]`), Löschen, Aktualisieren, Suchen und 3 Tests mit einer echten Datenbank-Datei.
 6. Die Datenbank-Datei liegt jetzt im Projektordner `App/` und steht in der `.gitignore`.
 7. `bin`-Ordner aufgeräumt (keine Sprachordner und `.pdb`-Dateien mehr) und README geschrieben.
+8. `Datenbank.cs` und `Adressbuch.cs` noch einmal vereinfacht: jede Datenbank-Methode ist für sich lesbar, die Prüfungen sind alle in einer Methode, und „Nullable“ (`Person?`) ist ausgeschaltet, weil wir das noch nicht gelernt haben.
 
 **Probleme:**
 - Am Anfang hat die App noch die alte Datenbank in „Dokumente“ benutzt, weil das Programm vor der Änderung gestartet wurde. Nach einem Neustart hat es gepasst.
@@ -85,7 +86,7 @@ ITP2 · 3AHIT · Niklas (Logik)
 - Eingaben werden geprüft. Bei Fehlern kommt eine MessageBox und nichts wird gespeichert:
   - Vor- und Nachname dürfen nicht leer sein
   - E-Mail muss wie `name@schule.at` aussehen
-  - Telefonnummer: mindestens 6 Ziffern, sonst nur `+ - /` und Leerzeichen erlaubt
+  - Telefonnummer: keine Buchstaben und mindestens 6 Ziffern
   - jede Telefonnummer darf es nur einmal geben
 
 **Tests:** ca. 30 xUnit-Tests für Hinzufügen, Löschen, Aktualisieren, Suchen und das Speichern in der Datenbank.

@@ -35,58 +35,58 @@ Datenbank wollen (z.B. doch wieder SQL Server), schreiben wir nur eine neue Klas
 die das Interface umsetzt, und am Adressbuch ändert sich nichts.
 
 ### `Data/Datenbank/Datenbank.cs`
-Diese Klasse setzt das Interface `IDatenbank` um und redet mit SQLite.
-- **Konstruktor:** bekommt den Pfad zur Datei und baut daraus `"Data Source=" + pfad`.
-  Dann wird die Tabelle `Personen` mit `CREATE TABLE IF NOT EXISTS` angelegt.
-  Das heißt: beim ersten Start wird sie erstellt, danach passiert nichts mehr.
-- **`AlleLaden()`:** macht ein `SELECT`, geht mit dem `leser` Zeile für Zeile durch
-  und macht aus jeder Zeile ein `Person`-Objekt, das in eine Liste kommt.
-- **`Einfuegen`, `Aendern`, `Loeschen`:** jede Methode öffnet eine Verbindung und
-  schickt ein `INSERT`, `UPDATE` oder `DELETE`.
-- **`ParameterSetzen(befehl, person)`:** kleine Hilfsmethode, die die 6 Werte der Person
-  als Parameter (`@vorname` usw.) in den Befehl schreibt. So muss man das bei
-  Einfügen und Ändern nicht zweimal schreiben.
+Diese Klasse setzt das Interface `IDatenbank` um und speichert alles in einer SQLite-Datei.
+Bei SQLite braucht man keinen Server, die ganze Datenbank ist nur eine Datei.
 
-Warum Parameter und nicht einfach `"... '" + vorname + "'"`? Weil sonst z.B. ein
-Name mit Apostroph (O'Brien) den SQL-Befehl kaputt macht und man über die
-Eingabe fremde SQL-Befehle einschleusen könnte (SQL-Injection).
+Jede Methode funktioniert nach dem gleichen Muster:
+1. Verbindung öffnen (`using` + `Open()`)
+2. SQL-Befehl schreiben
+3. die `@`-Platzhalter mit `Parameters.AddWithValue` befüllen
+4. ausführen (`ExecuteNonQuery()` bzw. `ExecuteReader()` beim Lesen)
 
-Das `using` sorgt dafür, dass die Verbindung am Ende automatisch geschlossen wird.
+- **Konstruktor:** bekommt den Pfad und legt die Tabelle `Personen` an, aber nur
+  wenn es sie noch nicht gibt (`CREATE TABLE IF NOT EXISTS`).
+- **`AlleLaden()`:** `SELECT * FROM Personen`. Mit `while (leser.Read())` wird Zeile
+  für Zeile gelesen und mit `leser["Vorname"]` usw. eine Person gebaut.
+- **`Einfuegen()`:** `INSERT`, **`Aendern()`:** `UPDATE`, **`Loeschen()`:** `DELETE`.
+
+Warum `@vorname` und nicht einfach `"... '" + vorname + "'"`? Weil sonst z.B. ein
+Name mit Apostroph (O'Brien) den Befehl kaputt macht und man über die Eingabe
+fremde SQL-Befehle einschleusen könnte (SQL-Injection).
+
+`using` sorgt dafür, dass die Verbindung am Ende automatisch geschlossen wird.
 
 > Diesen Teil haben wir mit Hilfe von KI gemacht, weil wir Datenbanken in C# gerade erst lernen.
 
 ### `Data/Models/Adressbuch.cs`
-Das ist das Herzstück, hier passiert die ganze Logik.
-- `_personen` ist eine `List<Person>` mit allen Personen im Arbeitsspeicher.
-- `_datenbank` ist vom Typ `IDatenbank?`. Wenn er `null` ist, wird nichts gespeichert.
+Hier ist die ganze Logik. Es gibt zwei Felder:
+- `_personen` – eine `List<Person>` mit allen Personen
+- `_datenbank` – die Datenbank, oder `null` wenn ohne Datenbank gearbeitet wird
 
 **Zwei Konstruktoren:**
-- `new Adressbuch()` → nur im Arbeitsspeicher, ohne Datenbank. Das brauchen die Tests.
-- `new Adressbuch(pfad)` → erstellt eine `Datenbank` und lädt gleich alle Personen in die Liste.
+- `new Adressbuch()` → nur im Arbeitsspeicher. Das brauchen die Tests.
+- `new Adressbuch(pfad)` → erstellt die Datenbank und lädt gleich alle Personen.
 
-**Öffentliche Methoden:**
-- `Hinzufuegen(person)` – prüft die Person, schaut ob es die Telefonnummer schon gibt,
-  fügt sie in die Liste ein und (wenn vorhanden) in die Datenbank.
-- `Loeschen(telefonnummer)` – sucht die Person, wirft einen Fehler wenn es sie nicht gibt,
-  sonst raus aus Liste und Datenbank.
-- `Aktualisieren(person)` – sucht die Person über die Telefonnummer und überschreibt den Rest.
-  Die Telefonnummer selbst kann man nicht ändern, weil sie der Schlüssel ist.
-- `Suchen(begriff)` – ohne Begriff kommen alle zurück. Sonst wird mit `foreach` jede
-  Person angeschaut und mit `ToLower().Contains(...)` in Name, Klasse und Interessen gesucht.
-  Durch `ToLower` ist Groß/Kleinschreibung egal.
+**Methoden:**
+- `Hinzufuegen(person)` – prüfen, schauen ob es die Telefonnummer schon gibt,
+  dann in die Liste und (wenn vorhanden) in die Datenbank.
+- `Loeschen(telefonnummer)` – Person suchen, Fehler wenn es sie nicht gibt,
+  sonst aus Liste und Datenbank entfernen.
+- `Aktualisieren(person)` – prüfen, alte Person über die Telefonnummer suchen
+  und die anderen 5 Werte überschreiben. Die Telefonnummer bleibt gleich.
+- `Suchen(begriff)` – Vorname, Nachname, Klasse und Interessen werden zu einem Text
+  zusammengehängt. Mit `ToLower().Contains()` wird geschaut, ob der Begriff darin
+  vorkommt. Ist der Begriff leer, passt jede Person.
+- `Finden(telefonnummer)` – geht mit `foreach` die Liste durch und gibt die Person
+  zurück, oder `null` wenn es sie nicht gibt.
+- `Pruefen(person)` – entfernt Leerzeichen am Rand (`Trim`) und prüft dann:
+  - Vorname und Nachname nicht leer
+  - E-Mail hat ein `@` (nicht am Anfang), einen Punkt und keine Leerzeichen
+  - Telefonnummer hat keine Buchstaben und mindestens 6 Ziffern
 
-**Private Hilfsmethoden:**
-- `Finden(telefonnummer)` – gibt die Person zurück oder `null`.
-- `Pruefen(person)` – entfernt zuerst die Leerzeichen am Rand (`Trim`) und prüft dann:
-  Vorname und Nachname nicht leer, E-Mail gültig, Telefonnummer gültig.
-  Wenn etwas nicht passt: `throw new Exception("...")` mit einem deutschen Text.
-- `EmailIstGueltig` – genau ein `@`, nicht am Anfang, keine Leerzeichen, und nach
-  dem `@` kommt Text, ein Punkt und wieder Text. Absichtlich ohne Regex.
-- `TelefonIstGueltig` – geht jedes Zeichen durch: Ziffern werden gezählt,
-  erlaubt sind sonst nur `+ - /` und Leerzeichen. Mindestens 6 Ziffern.
+  Wenn etwas nicht passt: `throw new Exception("...")`.
 
-Wichtig: Es wird immer **zuerst geprüft** und erst dann gespeichert. Wenn die Prüfung
-einen Fehler wirft, wird nichts geändert.
+Wichtig: Es wird immer **zuerst geprüft** und erst dann gespeichert.
 
 ---
 
@@ -170,24 +170,7 @@ Die Datei wird beim ersten Start automatisch erstellt. Sie steht in der `.gitign
 weil jeder seine eigenen Testdaten hat und echte Telefonnummern nicht auf GitHub sollen.
 Reinschauen kann man z.B. mit „DB Browser for SQLite“ oder der VS-Code-Erweiterung „SQLite Viewer“.
 
----
 
-## Ordner `Alt/` (wird nicht mehr verwendet)
-
-Das sind die Dateien aus der ersten, zu komplizierten Version. Sie werden nicht mehr
-mitkompiliert und sind nur noch zum Nachschauen da.
-
-| Datei | Was sie früher gemacht hat |
-|---|---|
-| `SQL/CreateDatabase.sql` | SQL-Skript, das die Tabelle angelegt hat. Jetzt passiert das direkt im C#-Code in `Datenbank.cs`. |
-| `Data/Controller/AdressbuchController.cs` | Hat zwischen Oberfläche und Datenbank vermittelt. Macht jetzt das `Adressbuch`. |
-| `Data/DatabaseConnection.cs` | Hat nur die Verbindung erstellt. Ist jetzt in `Datenbank.cs`. |
-| `Data/DatenbankEinrichtung.cs` | Hat die Tabelle angelegt. Ist jetzt im Konstruktor von `Datenbank`. |
-| `Data/Services/PersonValidator.cs` | Hat die Eingaben geprüft. Ist jetzt `Pruefen()` im Adressbuch. |
-| `Data/Services/SuchService.cs` | Hat gesucht. Ist jetzt `Suchen()` im Adressbuch. |
-| `Test/*.cs` | Die alten Tests für diese Klassen. Ersetzt durch `AdressbuchTests.cs`. |
-
----
 
 ## Beispiel: Was passiert beim Klick auf „Hinzufügen“?
 

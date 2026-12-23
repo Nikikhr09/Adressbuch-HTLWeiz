@@ -23,7 +23,7 @@ namespace AdressbuchHTL
         }
 
         // Beim Öffnen gleich alle Personen anzeigen
-        private void MainForm_Load(object? sender, EventArgs e)
+        private void MainForm_Load(object sender, EventArgs e)
         {
             Anzeigen();
         }
@@ -66,7 +66,7 @@ namespace AdressbuchHTL
         }
 
         // Neue Person speichern, bei einem Fehler kommt eine MessageBox
-        private void btnHinzufuegen_Click(object? sender, EventArgs e)
+        private void btnHinzufuegen_Click(object sender, EventArgs e)
         {
             try
             {
@@ -82,7 +82,7 @@ namespace AdressbuchHTL
         }
 
         // Geänderte Daten der ausgewählten Person speichern
-        private void btnAktualisieren_Click(object? sender, EventArgs e)
+        private void btnAktualisieren_Click(object sender, EventArgs e)
         {
             try
             {
@@ -96,7 +96,7 @@ namespace AdressbuchHTL
         }
 
         // Ausgewählte Person nach Nachfrage löschen
-        private void btnLoeschen_Click(object? sender, EventArgs e)
+        private void btnLoeschen_Click(object sender, EventArgs e)
         {
             if (dgvPersonen.CurrentRow == null)
             {
@@ -118,20 +118,20 @@ namespace AdressbuchHTL
         }
 
         // Button Leeren: alle Felder zurücksetzen
-        private void btnLeeren_Click(object? sender, EventArgs e)
+        private void btnLeeren_Click(object sender, EventArgs e)
         {
             FelderLeeren();
         }
 
         // Bei jedem Tippen im Suchfeld neu suchen
-        private void txtSuche_TextChanged(object? sender, EventArgs e)
+        private void txtSuche_TextChanged(object sender, EventArgs e)
         {
             Anzeigen();
         }
 
         // Klick auf eine Zeile: Daten in die Felder übernehmen
         // e.RowIndex = welche Zeile angeklickt wurde
-        private void dgvPersonen_CellClick(object? sender, DataGridViewCellEventArgs e)
+        private void dgvPersonen_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             // Klick auf die Überschrift ignorieren
             if (e.RowIndex < 0)
