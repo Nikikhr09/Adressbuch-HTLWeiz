@@ -14,7 +14,7 @@ Nachhilfe helfen.
 | `Data/` | Library: `Person`, `Adressbuch` (Logik, Eingaben prüfen, Suche) und `Datenbank` (SQLite) |
 | `App/` | Windows-Forms-Programm mit der Oberfläche |
 | `Test/` | xUnit-Tests für die Library |
-| `Alt/` | alte Dateien der komplizierten Version, werden nicht mehr verwendet |
+
 
 Das Interface `IDatenbank` legt fest, was die Datenbank können muss
 (Laden, Einfügen, Ändern, Löschen). Das `Adressbuch` arbeitet nur mit diesem
@@ -57,3 +57,4 @@ Deutsche Namen ohne Umlaute (`Hinzufuegen`, `Loeschen`, `Pruefen`).
 |---|---|---|---|
 | 1 | Erste Person ist im Adressbuch eingetragen | 11.11.2026 | Niklas |
 | 2 | Grafische Oberfläche fertig angepasst | 31.12.2026 | Mark |
+
